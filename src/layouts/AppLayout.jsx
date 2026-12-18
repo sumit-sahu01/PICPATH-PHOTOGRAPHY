@@ -2,7 +2,7 @@ import React,{useMemo,useState,useEffect} from 'react';
 import {NavLink,Outlet,useNavigate,useLocation} from 'react-router-dom';
 import {House,Sparkles,MapPin,CalendarDays,ScanFace,Camera,Images,Bookmark,UserRound,Settings,Search,Sun,Moon,Bell,Menu,PanelLeftClose,ChevronDown,LogOut,Check,Map,ArrowRight} from 'lucide-react';
 import {useApp} from '../context/AppContext';
-import {Photo,relative} from '../components/UI';
+import {ProfileAvatar,relative} from '../components/UI';
 import {locations,poses,ideas} from '../data/demo';
 import {motion} from 'framer-motion';
 export const navigation=[
@@ -39,8 +39,8 @@ export function AppLayout(){
      <div className="popup-wrap"><button className="icon-btn notification" aria-label="Notifications" onClick={()=>setPopup(popup==='notifications'?'':'notifications')}><Bell size={22}/>{data.settings.notifications&&<b>2</b>}</button>
       {popup==='notifications'&&<div className="dropdown pop-menu"><strong>Notifications</strong><p>{data.settings.notifications?'Your next shoot is ready to plan.':'Notifications are turned off.'}</p><button onClick={()=>{navigate('/planner');setPopup('');}}>Open shoot planner <ArrowRight size={15}/></button><button onClick={()=>{navigate('/settings');setPopup('');}}>Notification settings</button></div>}
      </div>
-     <div className="popup-wrap"><button className="avatar-btn" aria-label="Open profile menu" onClick={()=>setPopup(popup==='profile'?'':'profile')}><Photo src={data.profile.avatar} alt="Your profile"/></button>
-      {popup==='profile'&&<div className="dropdown pop-menu"><strong>{data.profile.name}</strong><button onClick={()=>{navigate('/profile');setPopup('');}}><UserRound size={16}/> My Profile</button><button onClick={()=>{setModal({type:'profile'});setPopup('');}}>Edit profile</button><button onClick={()=>{update({session:false});setPopup('');}}><LogOut size={16}/> Sign out</button></div>}
+     <div className="popup-wrap"><button className="avatar-btn" aria-label="Open profile menu" onClick={()=>setPopup(popup==='profile'?'':'profile')}><ProfileAvatar src={data.profile.avatar} avatarId={data.profile.avatarId} name={data.profile.name}/></button>
+      {popup==='profile'&&<div className="dropdown pop-menu"><strong>{data.profile.name}</strong><button onClick={()=>{navigate('/profile');setPopup('');}}><UserRound size={16}/> My Profile</button><button onClick={()=>{setModal({type:'profile'});setPopup('');}}>Edit profile · Manage photo</button><button onClick={()=>{setModal({type:'profile'});setPopup('');}}>Choose Avatar</button><button onClick={()=>{update({session:false});setPopup('');}}><LogOut size={16}/> Sign out</button></div>}
      </div>
     </div>
    </header>

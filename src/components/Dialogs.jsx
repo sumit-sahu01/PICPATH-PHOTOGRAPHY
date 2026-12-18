@@ -2,16 +2,22 @@ import React,{Suspense,lazy,useRef,useState} from 'react';
 import {Camera,MapPin,Clock,Sun,Upload,Plus,Trash2,Check} from 'lucide-react';
 import {useApp,readPhoto} from '../context/AppContext';
 import {locations,poses,ideas,interests,categories,image} from '../data/demo';
+import {avatars,avatarCategories} from '../data/avatars';
 import {states,citiesByState} from '../data/locations';
 const IndiaMap=lazy(()=>import('./IndiaMap').then(m=>({default:m.IndiaMap})));
-import {Modal,Photo,HeartButton,formatDate} from './UI';
+import {Modal,Photo,ProfileAvatar,HeartButton,formatDate} from './UI';
 
-function ProfileForm(){
- const {data,update,setModal,notify}=useApp(); const [form,setForm]=useState({...data.profile}),[error,setError]=useState('');
+function ProfileForm({draft}){
+ const {data,update,setModal,notify}=useApp(); const [form,setForm]=useState(()=>({...data.profile,...draft})),[error,setError]=useState('');
  const field=(key,value)=>setForm(f=>({...f,[key]:value}));
- async function upload(e){try{field('avatar',await readPhoto(e.target.files[0]));setError('');}catch(err){setError(err.message);}}
+ async function upload(e){const file=e.target.files?.[0];if(!file)return;try{const src=await readPhoto(file);field('avatar',src);field('avatarId','');update(d=>({...d,profile:{...d.profile,avatar:src,avatarId:''}}));setError('');notify('Profile photo updated');}catch(err){setError(err.message||'Could not read image.');}finally{e.target.value='';}}
+ const hasImage=Boolean((typeof form.avatar==='string'&&form.avatar.trim())||form.avatarId);
  return <Modal title="Edit profile"><form onSubmit={e=>{e.preventDefault();if(!form.name.trim()||!form.location.trim())return setError('Name and location are required.');update({profile:form});setModal(null);notify('Profile updated');}} className="form">
-  <label className="upload-avatar"><Photo src={form.avatar}/><span><Upload size={16}/> Change photo</span><input type="file" accept="image/*" onChange={upload}/></label>
+  <div className="profile-picture-row"><ProfileAvatar src={form.avatar} avatarId={form.avatarId} name={form.name}/><div className="profile-picture-actions">
+   <label className="secondary profile-picture-upload"><Upload size={16}/>{hasImage?'Change Photo':'Upload Photo'}<input type="file" accept="image/*" onChange={upload}/></label>
+   <button type="button" className="secondary profile-picture-action" onClick={()=>setModal({type:'avatar-picker',draft:form})}>Choose Avatar</button>
+   {hasImage&&<button type="button" className="danger profile-picture-remove" onClick={()=>setModal({type:'remove-profile-picture-confirm',draft:form})}><Trash2 size={16}/> Remove Photo</button>}
+  </div></div>
   <label>Full name<input required value={form.name} onChange={e=>field('name',e.target.value)}/></label>
   <label>Username<input required value={form.username} onChange={e=>field('username',e.target.value)}/></label>
   <label>Photography title<input required value={form.title} onChange={e=>field('title',e.target.value)}/></label>
@@ -19,6 +25,19 @@ function ProfileForm(){
   <label>Bio<textarea value={form.bio} onChange={e=>field('bio',e.target.value)}/></label>
   {error&&<p className="error">{error}</p>}<button className="primary">Save profile</button>
  </form></Modal>;
+}
+function AvatarPicker({draft}){
+ const {data,update,setModal,notify}=useApp();
+ const [category,setCategory]=useState('All');
+ const [selected,setSelected]=useState(data.profile.avatarId||'');
+ const filtered=category==='All'?avatars:avatars.filter(avatar=>avatar.category===category);
+ const preview=avatars.find(avatar=>avatar.id===selected);
+ return <Modal title="Choose an avatar" wide><div className="avatar-picker">
+  <div className="avatar-preview"><ProfileAvatar src={selected?'':(draft?.avatar||data.profile.avatar)} avatarId={selected||draft?.avatarId||data.profile.avatarId} name={draft?.name||data.profile.name}/><div><strong>{preview?.name||'Preview'}</strong><span>{preview?.category||'Select an avatar to preview'}</span></div></div>
+  <div className="avatar-categories" aria-label="Avatar categories">{avatarCategories.map(name=><button type="button" key={name} className={category===name?'selected':''} onClick={()=>setCategory(name)}>{name}</button>)}</div>
+  <div className="avatar-grid">{filtered.map(avatar=><button type="button" key={avatar.id} className={'avatar-option '+(selected===avatar.id?'selected':'')} aria-pressed={selected===avatar.id} aria-label={`Select ${avatar.name}, ${avatar.category}`} onClick={()=>setSelected(avatar.id)}><ProfileAvatar avatarId={avatar.id} name={avatar.name}/><span>{avatar.name}</span></button>)}</div>
+  <div className="avatar-picker-actions"><button type="button" className="secondary" onClick={()=>setModal({type:'profile',draft})}>Cancel</button><button type="button" className="primary" disabled={!selected} onClick={()=>{update(d=>({...d,profile:{...d.profile,avatar:'',avatarId:selected}}));setModal({type:'profile',draft:{...draft,avatar:'',avatarId:selected}});notify('Avatar updated');}}>Apply Avatar</button></div>
+ </div></Modal>;
 }
 function InterestsForm(){
  const {data,update,setModal,notify}=useApp();const [selected,setSelected]=useState(data.profile.interests);
@@ -91,9 +110,11 @@ function CollectionForm({name}){
  <label>Collection name<input required value={value} onChange={e=>setValue(e.target.value)}/></label>{error&&<p className="error">{error}</p>}<button className="primary">Save name</button></form></Modal>;
 }
 export function Dialogs(){
- const {modal,setModal}=useApp();if(!modal)return null;
+ const {modal,setModal,update,notify}=useApp();if(!modal)return null;
  const {type,item}=modal;
- if(type==='profile')return <ProfileForm/>;
+ if(type==='profile')return <ProfileForm draft={modal.draft}/>;
+ if(type==='avatar-picker')return <AvatarPicker draft={modal.draft}/>;
+ if(type==='remove-profile-picture-confirm')return <Modal title="Remove profile picture?"><div className="detail-body"><p>Are you sure you want to remove your current profile picture or avatar?</p><div className="button-row"><button className="secondary" onClick={()=>setModal({type:'profile',draft:modal.draft})}>Cancel</button><button className="danger" onClick={()=>{update(d=>({...d,profile:{...d.profile,avatar:'',avatarId:''}}));setModal({type:'profile',draft:{...modal.draft,avatar:'',avatarId:''}});notify('Profile picture removed');}}><Trash2 size={16}/> Remove</button></div></div></Modal>;
  if(type==='interests')return <InterestsForm/>;
  if(type==='plan')return <PlanForm key={item?.id||item?.destination||'new'} item={item}/>;
  if(type==='location')return <LocationDetail item={item}/>;

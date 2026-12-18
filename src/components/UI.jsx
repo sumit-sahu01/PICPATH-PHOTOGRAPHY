@@ -1,10 +1,23 @@
-import React,{useEffect,useRef} from 'react';
-import {X,ArrowRight,Heart,ImageOff,Search} from 'lucide-react';
+import React,{useEffect,useRef,useState} from 'react';
+import {X,ArrowRight,Heart,ImageOff,Search,UserRound} from 'lucide-react';
 import {image} from '../data/demo';
+import {avatarImage} from '../data/avatars';
 import {useApp} from '../context/AppContext';
 export function Photo({photo,src,alt='',className='',...props}){
  const url=src||image(photo||'mountains');
  return <img src={url} alt={alt} className={className} onError={e=>{if(!e.currentTarget.dataset.failed){e.currentTarget.dataset.failed='1';e.currentTarget.src=image('mountains');}}} {...props}/>;
+}
+export function ProfileAvatar({src,avatarId,name='',className='',...props}){
+ const [failed,setFailed]=useState(false);
+ const uploaded=typeof src==='string'?src.trim():'';
+ const valid=uploaded&&(uploaded.startsWith('data:image/')||uploaded.startsWith('/')||/^https?:\/\//i.test(uploaded));
+ const selectedAvatar=avatarImage(avatarId);
+ const imageSrc=valid?uploaded:selectedAvatar;
+ useEffect(()=>setFailed(false),[imageSrc]);
+ const initials=typeof name==='string'?name.trim().split(/\s+/).filter(Boolean).slice(0,2).map(part=>Array.from(part)[0]?.toLocaleUpperCase()).join(''):'';
+ return <span className={'profile-avatar '+className} role="img" aria-label={name?`${name} profile picture`:'Default profile avatar'} {...props}>
+  {imageSrc&&!failed?<img src={imageSrc} alt="" onError={()=>setFailed(true)}/>:initials?<span aria-hidden="true">{initials}</span>:<UserRound size="42%" strokeWidth={1.8} aria-hidden="true"/>}
+ </span>;
 }
 export function Modal({title,children,wide=false}){
  const {setModal}=useApp(); const ref=useRef(null);

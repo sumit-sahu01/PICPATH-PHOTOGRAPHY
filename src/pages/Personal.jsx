@@ -3,7 +3,7 @@ import {useSearchParams} from 'react-router-dom';
 import {Plus,Pencil,Upload,Camera,MapPin,Heart,Lightbulb,CalendarDays} from 'lucide-react';
 import {useApp} from '../context/AppContext';
 import {locations,poses,ideas} from '../data/demo';
-import {Photo,Filters,Empty,SectionTitle} from '../components/UI';
+import {Photo,ProfileAvatar,Filters,Empty,SectionTitle} from '../components/UI';
 import {GalleryGrid,PlanCard,LocationCard,PoseCard,IdeaCard} from '../components/Cards';
 import {PageHeading} from './Discovery';
 export function Planner(){
@@ -18,7 +18,7 @@ export function Profile(){
  const [collection,setCollection]=useState('All');
  const collections=[...new Set(data.gallery.map(p=>p.collection))];
  const stats=[['Photos',data.gallery.length,Camera],['Saved Locations',data.savedLocations.length,MapPin],['Favourite Poses',data.favoritePoses.length,Heart],['Photo Ideas',data.savedIdeas.length,Lightbulb],['Shoot Plans',data.plans.length,CalendarDays]];
- return <div className="page"><div className="profile-header"><Photo src={data.profile.avatar}/><div><div className="eyebrow">@{data.profile.username}</div><h1>{data.profile.name}</h1><p>{data.profile.title} · {data.profile.location}</p><p>{data.profile.bio}</p></div><button className="secondary" onClick={()=>setModal({type:'profile'})}><Pencil size={16}/> Edit profile</button></div>
+ return <div className="page"><div className="profile-header"><button type="button" className="profile-avatar-trigger" aria-label="Manage profile picture" onClick={()=>setModal({type:'profile'})}><ProfileAvatar src={data.profile.avatar} avatarId={data.profile.avatarId} name={data.profile.name}/></button><div><div className="eyebrow">@{data.profile.username}</div><h1>{data.profile.name}</h1><p>{data.profile.title} · {data.profile.location}</p><p>{data.profile.bio}</p></div><button className="secondary profile-edit-button" onClick={()=>setModal({type:'profile'})}><Pencil size={16}/> Edit profile</button></div>
  <div className="profile-stats">{stats.map(([label,n,Icon])=><div key={label}><Icon size={21}/><strong>{n}</strong><span>{label}</span></div>)}</div>
  <Filters values={tabs} value={tab} onChange={v=>{setParams({tab:v});setCollection('All');}}/>
  {tab==='Overview'&&<><section className="panel"><SectionTitle title="Photography interests" action={()=>setModal({type:'interests'})} actionLabel="Edit"/><div className="interest-chips">{data.profile.interests.map(i=><span key={i}>{i}</span>)}</div></section>

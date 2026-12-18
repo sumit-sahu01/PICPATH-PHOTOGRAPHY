@@ -3,7 +3,7 @@ import {useNavigate} from 'react-router-dom';
 import {MapPin,ChevronDown,Image as ImageIcon,Lightbulb,CalendarDays,Heart,ArrowRight,Bookmark,UsersRound,GraduationCap,Camera,Star,Mountain,UserRound,Plane,Trees,Building2,Signpost,Flame,ScanFace,History,Pencil,Images,LocateFixed,CloudMoon,PawPrint} from 'lucide-react';
 import {useApp} from '../context/AppContext';
 import {locations,poses,ideas} from '../data/demo';
-import {Photo,SectionTitle,HeartButton,relative} from '../components/UI';
+import {Photo,ProfileAvatar,SectionTitle,HeartButton,relative} from '../components/UI';
 import {GalleryGrid,PlanCard} from '../components/Cards';
 const interestIcons={'Landscape':Mountain,'Portrait':UserRound,'Travel':Plane,'Nature':Trees,'Architecture':Building2,'Street Photography':Signpost,'Wildlife':PawPrint,'Night Photography':CloudMoon};
 export function Dashboard(){
@@ -17,7 +17,7 @@ export function Dashboard(){
    <section className="welcome-banner"><div className="welcome-content"><h1>Good evening, {data.profile.name.split(' ')[0]}! <span>👋</span></h1><p>Continue your photography journey and<br className="desktop-break"/> discover something new today.</p>
     <label className="location-select"><MapPin size={20} fill="#F59E0B" color="#F59E0B"/><span>Your Location:</span><select aria-label="Your location" value={data.profile.location} onChange={e=>update({profile:{...data.profile,location:e.target.value}})}>{[...new Set([data.profile.location,'Jaipur','Manali','Mumbai','Delhi','Udaipur','Goa'])].map(l=><option key={l}>{l}</option>)}</select><ChevronDown size={15}/></label>
    </div></section>
-   <section className="profile-summary"><div className="profile-top"><Photo src={data.profile.avatar} alt="Profile portrait"/><div><h2>{data.profile.name}</h2><p>{data.profile.title}</p></div><button className="icon-btn edit-profile" aria-label="Edit profile" onClick={()=>setModal({type:'profile'})}><Pencil size={17}/></button></div>
+   <section className="profile-summary"><div className="profile-top"><button type="button" className="profile-avatar-trigger" aria-label="Manage profile picture" onClick={()=>setModal({type:'profile'})}><ProfileAvatar src={data.profile.avatar} avatarId={data.profile.avatarId} name={data.profile.name}/></button><div><h2>{data.profile.name}</h2><p>{data.profile.title}</p></div><button className="icon-btn edit-profile" aria-label="Edit profile" onClick={()=>setModal({type:'profile'})}><Pencil size={17}/></button></div>
    <div className="profile-numbers"><button onClick={()=>navigate('/profile?tab=My%20Gallery')}><Camera size={21}/><strong>{data.gallery.length}</strong><small>Photos</small></button><button onClick={()=>navigate('/saved')}><MapPin size={21} color="#F59E0B"/><strong>{data.savedLocations.length}</strong><small>Saved Spots</small></button><button onClick={()=>navigate('/inspiration')}><Star size={21} color="#F59E0B" fill="#F59E0B"/><strong>{data.savedIdeas.length}</strong><small>Ideas</small></button></div><p className="bio">{data.profile.bio}</p></section>
   </div>
   <div className="stats-row">{stats.map(([label,count,Icon,color,path])=><button key={label} className={'stat-card '+color} onClick={()=>navigate(path)}><Icon className="stat-icon" size={29} fill={label==='Favourite Poses'?'currentColor':'none'}/><span><strong>{count}</strong><small>{label}</small></span><ArrowRight size={17}/></button>)}</div>
