@@ -10,7 +10,7 @@ export const navigation=[
 ];
 export function BrandMark(){return <svg className="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#FFB547"/><g fill="none" stroke="#111827" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M13 4l13 12M35 4L22 16M46 22L31 19M38 43L30 27M16 46l9-15M3 30l17-3"/><path d="M20 16h9l5 8-5 8H19l-5-8z" fill="#111827"/></g></svg>;}
 export function AppLayout(){
- const {data,update,setModal,log,exploreLocation}=useApp(); const navigate=useNavigate(); const route=useLocation();
+ const {registered,authenticate,data,update,setModal,log,exploreLocation}=useApp(); const navigate=useNavigate(); const route=useLocation();
  const [drawer,setDrawer]=useState(false),[collapsed,setCollapsed]=useState(false),[popup,setPopup]=useState(''),[query,setQuery]=useState('');
  useEffect(()=>{setDrawer(false);setPopup('');setQuery('');window.scrollTo(0,0);},[route.pathname]);
  useEffect(()=>{const close=e=>{if(!e.target.closest('.popup-wrap')){setPopup('');setQuery('');}};document.addEventListener('click',close);return()=>document.removeEventListener('click',close);},[]);
@@ -34,13 +34,13 @@ export function AppLayout(){
     <div className="global-search popup-wrap"><Search size={22}/><input aria-label="Global search" placeholder="Search locations, ideas, or anything..." value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Escape')setQuery('');if(e.key==='Enter'&&results[0])selectResult(results[0]);}}/>
      {query.trim()&&<div className="dropdown search-results">{results.length?results.map((r,i)=><button key={i} onClick={()=>selectResult(r)}><span>{r.name}</span><small>{r.kind}</small></button>):<p>No matching results.</p>}</div>}
     </div>
-    <div className="top-actions">
+    <div className="top-actions">{!registered&&<div className="guest-links"><NavLink to="/login">Login</NavLink> · <NavLink to="/signup">Signup</NavLink></div>}
      <button className={'theme-switch '+(data.theme==='dark'?'is-dark':'')} onClick={()=>update({theme:data.theme==='dark'?'light':'dark'})} aria-label="Toggle theme"><span>{data.theme==='dark'?<Moon size={16}/>:<Sun size={17}/>}</span><i/></button>
-     <div className="popup-wrap"><button className="icon-btn notification" aria-label="Notifications" onClick={()=>setPopup(popup==='notifications'?'':'notifications')}><Bell size={22}/>{data.settings.notifications&&<b>2</b>}</button>
+     <div className="popup-wrap"><button className="icon-btn notification" aria-label="Notifications" onClick={()=>setPopup(popup==='notifications'?'':'notifications')}><Bell size={22}/>{data.settings.notifications&&data.plans.some(p=>!p.complete)&&<b>{data.plans.filter(p=>!p.complete).length}</b>}</button>
       {popup==='notifications'&&<div className="dropdown pop-menu"><strong>Notifications</strong><p>{data.settings.notifications?'Your next shoot is ready to plan.':'Notifications are turned off.'}</p><button onClick={()=>{navigate('/planner');setPopup('');}}>Open shoot planner <ArrowRight size={15}/></button><button onClick={()=>{navigate('/settings');setPopup('');}}>Notification settings</button></div>}
      </div>
      <div className="popup-wrap"><button className="avatar-btn" aria-label="Open profile menu" onClick={()=>setPopup(popup==='profile'?'':'profile')}><ProfileAvatar src={data.profile.avatar} avatarId={data.profile.avatarId} name={data.profile.name}/></button>
-      {popup==='profile'&&<div className="dropdown pop-menu"><strong>{data.profile.name}</strong><button onClick={()=>{navigate('/profile');setPopup('');}}><UserRound size={16}/> My Profile</button><button onClick={()=>{setModal({type:'profile'});setPopup('');}}>Edit profile · Manage photo</button><button onClick={()=>{setModal({type:'profile'});setPopup('');}}>Choose Avatar</button><button onClick={()=>{update({session:false});setPopup('');}}><LogOut size={16}/> Sign out</button></div>}
+      {popup==='profile'&&<div className="dropdown pop-menu"><strong>{data.profile.name}</strong><button onClick={()=>{navigate('/profile');setPopup('');}}><UserRound size={16}/> My Profile</button><button onClick={()=>{setModal({type:'profile'});setPopup('');}}>Edit profile · Manage photo</button><button onClick={()=>{setModal({type:'profile'});setPopup('');}}>Choose Avatar</button>{registered&&<button onClick={()=>{authenticate('logout');setPopup('');}}><LogOut size={16}/> Sign out</button>}</div>}
      </div>
     </div>
    </header>

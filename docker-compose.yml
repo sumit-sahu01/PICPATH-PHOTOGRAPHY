@@ -1,0 +1,23 @@
+name: picpath
+services:
+  mongo:
+    image: mongo:8.0.16
+    restart: unless-stopped
+    ports: ["127.0.0.1:27018:27017"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT:?run node backend/setup.js}
+      APP_PASSWORD: ${APP_PASSWORD:?missing}
+      TEST_PASSWORD: ${TEST_PASSWORD:?missing}
+    volumes:
+      - data:/data/db
+      - config:/data/configdb
+      - ./backend/init.js:/docker-entrypoint-initdb.d/users.js:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --host 127.0.0.1 picpath -u picpath -p $$APP_PASSWORD --eval 'db.runCommand({ping:1}).ok'"]
+      interval: 10s
+      timeout: 6s
+      retries: 10
+volumes:
+  data:
+  config:

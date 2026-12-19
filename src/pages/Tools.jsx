@@ -1,3 +1,4 @@
+import {Link} from 'react-router-dom';
 import React,{useState,useRef,useEffect} from 'react';
 import {Send,Sparkles,Camera,Sun,SlidersHorizontal,RotateCcw,Shield,UserRound,Moon,SunMedium,Bell,LogIn} from 'lucide-react';
 import {useApp} from '../context/AppContext';
@@ -48,18 +49,19 @@ export function Guide(){
  <div className="lesson-grid">{[['ISO','Controls the camera’s sensitivity to light. Start low in bright scenes and raise it when needed.'],['Shutter Speed','Controls how long light reaches the sensor. Fast speeds freeze movement; slow speeds blur it.'],['Aperture','Controls the opening of the lens. Wide apertures isolate subjects; narrow apertures keep more of the scene sharp.'],['Exposure Triangle','ISO, shutter speed and aperture work together. Change one setting and balance it with the others.']].map(([t,d])=><section className="panel" key={t}><h3>{t}</h3><p>{d}</p></section>)}</div></div>;
 }
 export function SettingsPage(){
- const {data,update,setModal,reset,notify}=useApp();
- return <div className="page"><PageHeading eyebrow="Preferences" title="Settings" description="Manage your profile, appearance and local demo preferences."/>
+ const {data,update,setModal,registered,change,notify}=useApp();
+ return <div className="page"><PageHeading eyebrow="Preferences" title="Settings" description="Manage your profile, appearance and preferences."/>
  <div className="settings-list"><section className="panel"><h2><UserRound size={20}/> Profile</h2><p>Update your personal details and photography interests.</p><div className="button-row"><button className="secondary" onClick={()=>setModal({type:'profile'})}>Edit profile</button><button className="secondary" onClick={()=>setModal({type:'interests'})}>Edit interests</button></div></section>
  <section className="panel"><h2>{data.theme==='dark'?<Moon size={20}/>:<SunMedium size={20}/>} Appearance</h2><Filters values={['light','dark']} value={data.theme} onChange={theme=>update({theme})}/></section>
- <section className="panel"><h2><Bell size={20}/> Notifications</h2><label className="setting-toggle"><span>Show demo notifications</span><input type="checkbox" checked={data.settings.notifications} onChange={e=>update({settings:{...data.settings,notifications:e.target.checked}})}/></label></section>
- <section className="panel"><h2><Shield size={20}/> Privacy</h2><label className="setting-toggle"><span>Keep profile private in this demo</span><input type="checkbox" checked={data.settings.private} onChange={e=>update({settings:{...data.settings,private:e.target.checked}})}/></label></section>
- <section className="panel"><h2><RotateCcw size={20}/> Demo data</h2><p>Restore the original local profile, photos and saved items.</p><button className="danger" onClick={()=>setModal({type:'confirm',title:'Reset demo data?',message:'Your local edits and uploads will be removed.',action:reset})}>Reset demo data</button></section></div></div>;
+ <section className="panel"><h2><Bell size={20}/> Notifications</h2><label className="setting-toggle"><span>Show planner notifications</span><input type="checkbox" checked={data.settings.notifications} onChange={e=>update({settings:{...data.settings,notifications:e.target.checked}})}/></label></section>
+ <section className="panel"><h2><Shield size={20}/> Privacy</h2><p>{registered?"Only you can access this profile.":"Guest data stays in this browser and is visible to anyone using this browser profile."}</p></section>
+ {registered&&<section className="panel"><form className="form" onSubmit={e=>{e.preventDefault();change(Object.fromEntries(new FormData(e.currentTarget)))}}><h2>Change password</h2><label>Current password<input required type="password" name="currentPassword"/></label><label>New password<input type="password" required minLength={10} name="password"/></label><button className="primary">Change password</button></form></section>}</div></div>;
 }
-export function Auth(){
- const {data,update,notify}=useApp();const [mode,setMode]=useState('Login'),[name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState('');
- function submit(e){e.preventDefault();if(mode==='Sign up'){update({session:true,profile:{...data.profile,name:name.trim(),username:email.split('@')[0]}});}else update({session:true});notify('Signed in to demo');}
- return <div className="auth-screen"><div className="auth-card"><div className="auth-brand"><BrandMark/><strong>PicPath</strong></div><h1>{mode==='Login'?'Welcome back':'Create your profile'}</h1><p>Explore your photography journey in the local demo.</p><Filters values={['Login','Sign up']} value={mode} onChange={setMode}/><form className="form" onSubmit={submit}>
+export function Auth({signup}){
+const {authenticate,busy}=useApp(),[confirmPassword,setConfirm]=useState('')
+ const [mode,setMode]=useState(signup?'Sign up':'Login'),[name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState('');
+ function submit(e){e.preventDefault();authenticate(mode==='Login'?'login':'signup',{name,email,password,confirmPassword})}
+ return <div className="auth-screen"><div className="auth-card"><div className="auth-brand"><BrandMark/><strong>PicPath</strong></div><h1>{mode==='Login'?'Welcome back':'Create your profile'}</h1><p>Sync your photography workspace across devices.</p><Filters values={['Login','Sign up']} value={mode} onChange={setMode}/><form className="form" onSubmit={submit}>
  {mode==='Sign up'&&<label>Full name<input required value={name} onChange={e=>setName(e.target.value)}/></label>}
- <label>Email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input type="password" required minLength={4} value={password} onChange={e=>setPassword(e.target.value)}/></label><button className="primary"><LogIn size={17}/> {mode}</button><small>Demo only. Any email and password work locally.</small></form></div></div>;
+ <label>Email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input type="password" required minLength={10} value={password} onChange={e=>setPassword(e.target.value)}/></label>{mode==='Sign up'&&<label>Confirm password<input type="password" required value={confirmPassword} onChange={e=>setConfirm(e.target.value)}/></label>}<button disabled={busy} className="primary"><LogIn size={17}/> {mode}</button><small>Use 10 or more characters, up to 72 bytes.</small><Link to="/">Continue as Guest</Link><small></small></form></div></div>;
 }

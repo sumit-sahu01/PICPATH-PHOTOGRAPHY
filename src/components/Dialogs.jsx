@@ -10,7 +10,7 @@ import {Modal,Photo,ProfileAvatar,HeartButton,formatDate} from './UI';
 function ProfileForm({draft}){
  const {data,update,setModal,notify}=useApp(); const [form,setForm]=useState(()=>({...data.profile,...draft})),[error,setError]=useState('');
  const field=(key,value)=>setForm(f=>({...f,[key]:value}));
- async function upload(e){const file=e.target.files?.[0];if(!file)return;try{const src=await readPhoto(file);field('avatar',src);field('avatarId','');update(d=>({...d,profile:{...d.profile,avatar:src,avatarId:''}}));setError('');notify('Profile photo updated');}catch(err){setError(err.message||'Could not read image.');}finally{e.target.value='';}}
+ async function upload(e){const file=e.target.files?.[0];if(!file)return;try{const src=await readPhoto(file);field('avatar',src);field('avatarId','');setError('');notify('Save profile to apply your photo');}catch(err){setError(err.message||'Could not read image.');}finally{e.target.value='';}}
  const hasImage=Boolean((typeof form.avatar==='string'&&form.avatar.trim())||form.avatarId);
  return <Modal title="Edit profile"><form onSubmit={e=>{e.preventDefault();if(!form.name.trim()||!form.location.trim())return setError('Name and location are required.');update({profile:form});setModal(null);notify('Profile updated');}} className="form">
   <div className="profile-picture-row"><ProfileAvatar src={form.avatar} avatarId={form.avatarId} name={form.name}/><div className="profile-picture-actions">
@@ -94,8 +94,8 @@ function PhotoDetail({item}){
  const {data,update,setModal,notify}=useApp(); const [collection,setCollection]=useState(item.collection);
  const src=item.src||image(item.photo);
  return <Modal title={item.name} wide><Photo src={src} className="detail-image"/><div className="detail-body"><label className="form">Collection<input value={collection} onChange={e=>setCollection(e.target.value)} placeholder="Collection name"/></label><div className="button-row">
- <button className="secondary" onClick={()=>{update(d=>({...d,gallery:d.gallery.map(p=>p.id===item.id?{...p,collection:collection.trim()||'Photography',favorite:!p.favorite}:p)}));notify(item.favorite?'Removed favourite':'Saved favourite');setModal(null);}}>{item.favorite?'Remove favourite':'Favourite photo'}</button>
- <button className="secondary" onClick={()=>{update(d=>({...d,gallery:d.gallery.map(p=>p.id===item.id?{...p,collection:collection.trim()||'Photography'}:p)}));setModal(null);notify('Collection updated');}}>Save collection</button>
+ <button className="secondary" onClick={()=>{update(d=>({...d,gallery:d.gallery.map(p=>p.id===item.id?{...p,collection:collection.trim(),favorite:!p.favorite}:p)}));notify(item.favorite?'Removed favourite':'Saved favourite');setModal(null);}}>{item.favorite?'Remove favourite':'Favourite photo'}</button>
+ <button className="secondary" onClick={()=>{update(d=>({...d,gallery:d.gallery.map(p=>p.id===item.id?{...p,collection:collection.trim()}:p)}));setModal(null);notify('Collection updated');}}>Save collection</button>
  <button className="danger" onClick={()=>setModal({type:'confirm',title:'Delete photograph?',message:'This photo will be removed from your gallery.',action:()=>{update(d=>({...d,gallery:d.gallery.filter(p=>p.id!==item.id)}));notify('Photo deleted');}})}><Trash2 size={16}/> Delete</button></div></div></Modal>;
 }
 function UploadForm(){
@@ -106,7 +106,7 @@ function UploadForm(){
 }
 function CollectionForm({name}){
  const {data,update,setModal,notify}=useApp();const [value,setValue]=useState(name),[error,setError]=useState('');
- return <Modal title="Rename collection"><form className="form" onSubmit={e=>{e.preventDefault();const next=value.trim();if(!next)return setError('Enter a collection name.');if(next!==name&&data.gallery.some(p=>p.collection===next))return setError('That collection already exists.');update(d=>({...d,gallery:d.gallery.map(p=>p.collection===name?{...p,collection:next}:p)}));setModal(null);notify('Collection renamed');}}>
+ return <Modal title={name?'Rename collection':'New collection'}><form className="form" onSubmit={e=>{e.preventDefault();const next=value.trim();if(!next)return setError('Enter a collection name.');if(next==='All'||next!==name&&(data.collections.includes(next)||data.gallery.some(p=>p.collection===next)))return setError('That collection already exists.');update(d=>({...d,collections:[...d.collections.filter(c=>c!==name),next],gallery:d.gallery.map(p=>name&&p.collection===name?{...p,collection:next}:p)}));setModal(null);notify('Collection saved');}}>
  <label>Collection name<input required value={value} onChange={e=>setValue(e.target.value)}/></label>{error&&<p className="error">{error}</p>}<button className="primary">Save name</button></form></Modal>;
 }
 export function Dialogs(){

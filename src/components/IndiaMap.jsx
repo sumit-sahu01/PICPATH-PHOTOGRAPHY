@@ -43,17 +43,21 @@ function MapRuntime({items,selectedId,onSelect,mapRef,markerRef,onOpenDetails}){
   if(!selectedId)return;
   const marker=markerRef.current?.get(selectedId);
   if(marker){
-   const reveal=()=>{map.flyTo(marker.getLatLng(),Math.max(map.getZoom(),9),{duration:.55});map.once('moveend',()=>marker.openPopup());};
+   let active=true;
+   const open=()=>{if(active&&map.hasLayer(marker))marker.openPopup()};
+   const reveal=()=>{if(!active)return;map.once('moveend',open);map.flyTo(marker.getLatLng(),Math.max(map.getZoom(),9),{duration:.55});};
+   if(items.length===1){map.setView(marker.getLatLng(),9,{animate:false});return;}
    if(clusterRef.current)clusterRef.current.zoomToShowLayer(marker,reveal);else reveal();
+   return ()=>{active=false;map.off('moveend',open);map.stop()};
   }
- },[selectedId,map,markerRef]);
+ },[selectedId,map,markerRef,items.length]);
  return null;
 }
 export function IndiaMap({items=locations,selectedId,onSelect,onOpenDetails,mapRef,markerRef}){
  const stableSelect=React.useCallback(id=>onSelect(id),[onSelect]);
  const stableDetails=React.useCallback(id=>onOpenDetails(id),[onOpenDetails]);
  return <div className="india-map" aria-label="Interactive map of India and Indian photography destinations">
-  <MapContainer center={[22.7,81.2]} zoom={5} minZoom={4} maxZoom={17} scrollWheelZoom zoomControl preferCanvas
+  <MapContainer center={[22.7,81.2]} zoom={5} zoomAnimation={false} minZoom={4} maxZoom={17} scrollWheelZoom zoomControl preferCanvas
    maxBounds={[[4,65],[39,101]]} maxBoundsViscosity={.7} attributionControl>
    <MapRuntime items={items} selectedId={selectedId} onSelect={stableSelect} onOpenDetails={stableDetails} mapRef={mapRef} markerRef={markerRef}/>
    <TileLayerWithAttribution/>

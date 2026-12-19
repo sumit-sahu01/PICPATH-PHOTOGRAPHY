@@ -67,23 +67,6 @@ export const angles = [
  ['Close-Up Portrait','studio','Focuses attention on small details.','Portraits','Move closer and focus on the nearest eye.'],
  ['Wide-Angle Shot','mountains','Shows the subject in context.','Travel','Step back to include foreground and background.']
 ].map(([name,photo,description,type,position],i)=>({id:'angle'+i,name,photo,description,type,position}));
-const planNames = ['Jaipur Heritage Photography','Manali Mountain Sunrise','Lakeside Golden Hour','City After Dark','Forest Portrait Walk','Desert Sunset Session','Garden Details','Coastal Weekend','Old Town Street Walk','Palace Architecture Study','Mountain Trail Stories','Café Portrait Session'];
-export function seedPlans() {
- const selected=['jaipur-rajasthan','manali-himachal-pradesh','udaipur-rajasthan','varanasi-uttar-pradesh','baga-beach-goa','hampi-karnataka','munnar-kerala','rann-of-kutch-gujarat','srinagar-jammu-kashmir','leh-ladakh','darjeeling-west-bengal','agra-uttar-pradesh'];
- return selected.map((id,i)=>{
-  const loc=locations.find(x=>x.id===id)||locations[i];
-  const date=new Date(); date.setDate(date.getDate()+6+i*3);
-  const localDate=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,10);
-  return {id:'plan'+i,name:loc.name+' Photography',destination:loc.name,destinationId:loc.id,city:loc.city,state:loc.state,country:loc.country,photo:loc.photo,date:localDate,category:loc.category,notes:'',complete:false,checklist:['Carry camera & extra battery','Check weather condition','Plan photo spots'].map(text=>({text,done:false}))};
- });
-}
-export const seedGallery = () => ['lake','hero','flowers','sunrise','taj','forest','palms','city'].map((photo,i)=>({id:'photo'+i,photo,name:['Alpine Lake','Desert Road','Wildflower','Evening Glow','Heritage Palace','Forest Trail','Coastline','City Lights'][i],collection:'Photography',favorite:false}));
 export function initialState(){
- return {
-  profile:{name:'Sumit Sahu',username:'sumitsahu',title:'Photography Enthusiast',bio:'Exploring the world through my lens ✨',location:'Jaipur',avatar:image('avatar-profile'),interests:['Landscape','Portrait','Travel','Nature','Architecture','Street Photography']},
-  theme:'light', savedLocations:locations.slice(0,24).map(x=>x.id),recentLocations:[],favoritePoses:poses.slice(0,32).map(x=>x.id),savedIdeas:ideas.map(x=>x.id),
-  favorites:['locations','inspiration'],gallery:seedGallery(),plans:seedPlans(),
-  activity:[{id:'a1',text:'Saved a new location',detail:'Manali',photo:'alpine',time:Date.now()-7200000},{id:'a2',text:'Viewed pose guide',detail:'Couple Poses',photo:'couple',time:Date.now()-18000000},{id:'a3',text:'Added to favourites',detail:'Sunset Ideas',photo:'sunset',time:Date.now()-86400000}],
-  settings:{notifications:true,private:true},session:true
- };
+return {profile:{name:'Guest',username:'guest',title:'Photography Enthusiast',bio:'',location:'Jaipur',avatar:'',interests:[]},theme:'light',savedLocations:[],recentLocations:[],favoritePoses:[],savedIdeas:[],favorites:[],gallery:[],plans:[],collections:[],activity:[],settings:{notifications:true,private:true}}
 }

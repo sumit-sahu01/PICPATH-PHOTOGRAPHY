@@ -403,3 +403,7 @@ input::placeholder,textarea::placeholder{color:var(--sub);opacity:1}
 .planner-map-wrap{display:grid;gap:7px;padding:10px;border:1px solid var(--border);border-radius:11px;background:var(--soft);font-size:12px}.planner-map{height:190px;border-radius:8px;overflow:hidden}.planner-map .leaflet-control-zoom{display:none}
 .map-popup small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .map-loading{height:100%;min-height:190px;display:grid;place-items:center;color:var(--sub);background:var(--soft);font-size:13px}
+
+.guest-links{font-weight:600;font-size:14px;white-space:nowrap}
+.auth-screen{overflow:auto;padding-block:24px}
+@media(max-width:650px){.guest-links{font-size:12px}.top-actions:has(.guest-links) .theme-switch{display:none}.collection-line{flex-wrap:wrap}}
